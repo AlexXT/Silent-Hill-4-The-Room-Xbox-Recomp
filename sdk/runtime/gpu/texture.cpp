@@ -10,6 +10,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <deque>
+#include <filesystem>
 #include <mutex>
 #include <string>
 #include <thread>
@@ -493,6 +494,24 @@ void SetReplacement(uint32_t data, uint32_t guest_bytes, uint32_t width, uint32_
     RegisterReplacement(std::move(r));
 }
 
+void SetPackReplacement(uint32_t data, uint32_t guest_bytes, uint32_t width, uint32_t height,
+                        std::vector<uint32_t> bgra, uint32_t format, uint32_t src_width, uint32_t src_height,
+                        uint64_t palette_hash) {
+    if (!width || !height || bgra.size() != size_t(width) * height || !guest_bytes) return;
+    auto r = std::make_shared<Replacement>();
+    r->data = data;
+    r->guest_bytes = guest_bytes;
+    r->guest_hash = Hash(kernel::HostPtr(data), guest_bytes);
+    r->width = width;
+    r->height = height;
+    r->bgra = std::move(bgra);
+    r->format = format;
+    r->src_width = src_width;
+    r->src_height = src_height;
+    r->palette = palette_hash;
+    RegisterReplacement(std::move(r));
+}
+
 void ClearReplacement(uint32_t data) {
     std::lock_guard<std::mutex> lock(g_replace_lock);
     g_replace.erase(data);
@@ -845,7 +864,91 @@ void SharpWorker() {
 }
 }  // namespace
 
+// XBE_TEXTURE_DUMP=<folder>: save the level 0 of every bound texture as <address>.tga, decoded the same
+// way the renderer decodes it (P8 with the palette bound for the draw). One file per guest address.
+void DumpTexture(const TextureDesc& d, const uint32_t* palette, uint64_t /*palette_hash*/) {
+    static const std::filesystem::path dir = [] {
+        const char* e = std::getenv("XBE_TEXTURE_DUMP");
+        return e && *e ? std::filesystem::path(e) : std::filesystem::path();
+    }();
+    if (dir.empty() || !d.data) return;
+    static std::unordered_map<uint32_t, bool> done;
+    if (done.count(d.data)) return;
+    done[d.data] = true;
+    const uint32_t size = LevelSize(d, 0);
+    if (!size) return;
+    const uint8_t* guest = static_cast<const uint8_t*>(kernel::HostPtr(d.data));
+    std::vector<uint8_t> bytes(guest, guest + size);
+    std::vector<uint32_t> px;
+    if (!DecodeBgra(d, 0, bytes.data(), px, palette)) return;
+    char name[32];
+    std::snprintf(name, sizeof name, "%u.tga", d.data);
+    FILE* f = _wfopen((dir / name).c_str(), L"wb");
+    if (!f) return;
+    uint8_t head[18] = {0, 0, 2};
+    head[12] = uint8_t(d.width), head[13] = uint8_t(d.width >> 8);
+    head[14] = uint8_t(d.height), head[15] = uint8_t(d.height >> 8);
+    head[16] = 32, head[17] = 0x28;
+    std::fwrite(head, 1, sizeof head, f);
+    std::fwrite(px.data(), 4, px.size(), f);
+    std::fclose(f);
+    LOGI("gpu: dumped texture %08X (%ux%u)", d.data, d.width, d.height);
+}
+
+// A game may ship pictures of its own in the XBE_TEXTURE_PACK folder ("textures" beside the exe).
+// Each is eight bytes (width, height) followed by tightly packed B8G8R8A8 rows. A file named
+// <guest address>.bgra is a hand-picked one; a file named <Hash(decoded level 0)>.bgra applies
+// wherever that picture appears. Checked once per texture at its first bind, guest bytes valid.
+static bool ReadPackFile(const std::filesystem::path& path, uint32_t& w, uint32_t& h,
+                         std::vector<uint32_t>& px) {
+    FILE* f = _wfopen(path.c_str(), L"rb");
+    if (!f) return false;
+    bool ok = std::fread(&w, 4, 1, f) == 1 && std::fread(&h, 4, 1, f) == 1 &&
+              w && h && w <= 4096 && h <= 4096;
+    if (ok) {
+        px.resize(size_t(w) * h);
+        ok = std::fread(px.data(), 4, px.size(), f) == px.size();
+    }
+    std::fclose(f);
+    return ok;
+}
+
+static bool TryTexturePack(const TextureDesc& d, const uint32_t* palette, uint64_t palette_hash) {
+    static std::unordered_map<uint32_t, bool> tried;
+    if (tried.count(d.data)) return false;
+    tried[d.data] = true;
+    static const std::filesystem::path dir = [] {
+        const char* e = std::getenv("XBE_TEXTURE_PACK");
+        return e && *e ? std::filesystem::path(e) : app::ExeDir() / "textures";
+    }();
+    if (dir.empty()) return false;
+    uint32_t bytes = LevelSize(d, 0);
+    if (!bytes) return false;
+
+    uint32_t w = 0, h = 0;
+    std::vector<uint32_t> px;
+    char name[64];
+    std::snprintf(name, sizeof name, "%u.bgra", d.data);
+    bool found = ReadPackFile(dir / name, w, h, px);
+    if (!found) {
+        // No hand-picked picture: decode level 0 and find its picture by content hash.
+        const uint8_t* guest = static_cast<const uint8_t*>(kernel::HostPtr(d.data));
+        std::vector<uint8_t> raw(guest, guest + bytes);
+        std::vector<uint32_t> decoded;
+        if (!DecodeBgra(d, 0, raw.data(), decoded, palette)) return false;
+        uint64_t hash = Hash(decoded.data(), decoded.size() * 4);
+        std::snprintf(name, sizeof name, "%016llx.bgra", (unsigned long long)hash);
+        found = ReadPackFile(dir / name, w, h, px);
+    }
+    if (!found) return false;
+    SetPackReplacement(d.data, bytes, w, h, std::move(px), d.format, d.width, d.height,
+                       d.format == 0x0B && palette ? palette_hash : 0);
+    LOGW("gpu: texture pack %08X (%ux%u) -> %ux%u", d.data, d.width, d.height, w, h);
+    return true;
+}
+
 void Sharpen2D(const TextureDesc& d, const uint32_t* palette, uint64_t palette_hash) {
+    if (TryTexturePack(d, palette, palette_hash)) return;
     if (!app::kGame.sharpen_2d || !app::Get().sharp_2d) return;
     if (d.linear || d.cube || d.depth > 1 || (d.format == 0x0B && !palette)) return;  // P8: its colours come with the palette bound
     if (d.width < 8 || d.height < 8 || d.width > 512 || d.height > 512) return;
@@ -869,7 +972,8 @@ void Sharpen2D(const TextureDesc& d, const uint32_t* palette, uint64_t palette_h
     g_sharp_cv.notify_one();
 }
 
-void SharpenWorld(const TextureDesc& d, bool wrap_u, bool wrap_v) {
+void SharpenWorld(const TextureDesc& d, bool wrap_u, bool wrap_v, const uint32_t* palette, uint64_t palette_hash) {
+    if (TryTexturePack(d, palette, palette_hash)) return;
     if (!app::Get().world_textures) return;
     if (d.linear || d.cube || d.depth > 1) return;
     // colour pictures only: L8, A8 and the bump formats are as often lookups and offsets

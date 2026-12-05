@@ -1434,8 +1434,10 @@ ID3D11ShaderResourceView* D3D11Backend::BindGuestTexture(const State& s, int sta
     }
     StagePalette palette;
     ReadStagePalette(s, stage, d, palette);
+    DumpTexture(d, palette.va ? palette.colours : nullptr, palette.hash);
     if (draw_2d_) Sharpen2D(d, palette.va ? palette.colours : nullptr, palette.hash);
-    else SharpenWorld(d, s.tss[size_t(stage)][kTssAddressU] == 1, s.tss[size_t(stage)][kTssAddressV] == 1);
+    else SharpenWorld(d, s.tss[size_t(stage)][kTssAddressU] == 1, s.tss[size_t(stage)][kTssAddressV] == 1,
+                      palette.va ? palette.colours : nullptr, palette.hash);
     const uint64_t key = uint64_t(palette.va) << 32 | d.data;
     Tex& tx = textures_[key];
     bool same = SameTexture(tx, d);

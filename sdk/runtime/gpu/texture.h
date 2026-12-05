@@ -73,6 +73,13 @@ struct Replacement {
     std::vector<uint32_t> bgra;
 };
 void SetReplacement(uint32_t data_va, uint32_t guest_bytes, uint32_t width, uint32_t height, std::vector<uint32_t> bgra);
+// as SetReplacement, but tied to the format and size it was made for and, for a P8 texture, to the palette hash
+void SetPackReplacement(uint32_t data_va, uint32_t guest_bytes, uint32_t width, uint32_t height,
+                        std::vector<uint32_t> bgra, uint32_t format, uint32_t src_width, uint32_t src_height,
+                        uint64_t palette_hash);
+// XBE_TEXTURE_DUMP=<folder>: write <address>.tga (B8G8R8A8, top row first) for every texture the title binds, so a
+// tool can match its pixels to an upscaled picture and learn the guest address. One file per address.
+void DumpTexture(const TextureDesc& d, const uint32_t* palette = nullptr, uint64_t palette_hash = 0);
 // a texture a 2D draw samples (GameInfo::sharpen_2d), from the render thread: its level 0 copied and enlarged on a
 // background thread, then set as its replacement (sharpened); one whose bytes keep changing is left alone
 // A P8 texture is taken with the palette bound for the draw (`palette`: 256 colours, `palette_hash` as the renderer
@@ -80,7 +87,8 @@ void SetReplacement(uint32_t data_va, uint32_t guest_bytes, uint32_t width, uint
 void Sharpen2D(const TextureDesc& d, const uint32_t* palette = nullptr, uint64_t palette_hash = 0);
 // a colour texture a 3D draw samples, with Settings::world_textures: as Sharpen2D, twice its size (UpscaleEdgeDirected2x),
 // up to a budget of memory. wrap_u, wrap_v: it tiles that way
-void SharpenWorld(const TextureDesc& d, bool wrap_u, bool wrap_v);
+void SharpenWorld(const TextureDesc& d, bool wrap_u, bool wrap_v, const uint32_t* palette = nullptr,
+                  uint64_t palette_hash = 0);
 // a picture enlarged: alpha that is mostly fully in or out sharpened as a mask (UpscaleMask), else interpolated;
 // colour Catmull-Rom interpolated weighted by alpha. B8G8R8A8 in and out.
 std::vector<uint32_t> UpscalePicture(const std::vector<uint32_t>& bgra, uint32_t width, uint32_t height, uint32_t scale);

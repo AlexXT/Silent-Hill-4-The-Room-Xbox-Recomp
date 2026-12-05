@@ -2480,9 +2480,11 @@ ID3D12Resource* D3D12Backend::BindGuestTexture(const State& s, int stage, const 
     step(g_perf.f_replace);
     StagePalette palette;
     ReadStagePalette(s, stage, d, palette);
+    DumpTexture(d, palette.va ? palette.colours : nullptr, palette.hash);
     step(g_perf.f_palette);
     if (draw_2d_) Sharpen2D(d, palette.va ? palette.colours : nullptr, palette.hash);
-    else SharpenWorld(d, s.tss[size_t(stage)][kTssAddressU] == 1, s.tss[size_t(stage)][kTssAddressV] == 1);
+    else SharpenWorld(d, s.tss[size_t(stage)][kTssAddressU] == 1, s.tss[size_t(stage)][kTssAddressV] == 1,
+                      palette.va ? palette.colours : nullptr, palette.hash);
     step(g_perf.f_sharpen);
     const uint64_t key = uint64_t(palette.va) << 32 | d.data;
     Tex& tx = textures_[key];
