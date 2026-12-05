@@ -1,13 +1,13 @@
 # Game data - never committed (no game assets in this repository)
-assets/
-hdd/
+/assets/
+/hdd/
 *.iso
 *.xbe
 !sdk/**/*.xbe
 
 # Build output
-out/
-generated/
+/out/
+/generated/
 *.exe
 *.pdb
 *.obj
@@ -18,9 +18,9 @@ generated/
 !sdk/extract-xiso.exe
 
 # Runtime output
-logs/
-screenshots/
-CrashDumps/
+/logs/
+/screenshots/
+/CrashDumps/
 shadercache.bin
 pipelinecache.bin
 settings.toml
