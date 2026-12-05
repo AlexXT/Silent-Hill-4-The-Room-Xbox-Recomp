@@ -1,0 +1,17 @@
+# Hand-written overrides for Silent Hill 4: The Room (XDK 5849).
+# The scan output in game.toml has everything this release needs, so this
+# file only includes it. Add [data] or [[hook]] entries here if needed.
+includes = ["game.toml"]
+
+[symbols]
+# DrawIndexedVerticesUP sits between DrawVerticesUP and DrawIndexedVertices in
+# the library; the scan has no signature for it, so name it here. Its guest
+# body reads the device's vertex-shader input table, which the HLE setters do
+# not maintain, so the host implementation copies the indexed vertices itself.
+D3DDevice_DrawIndexedVerticesUP = 0x1849A0
+
+[data]
+# The default FVF vertex shader object the library's device init stores at
+# CDevice+0x794 (SH4's Direct3D_CreateDevice code at 0x18A95B). The scan does
+# not find it, and without it the first render-state flush dereferences null.
+D3D_FvfShader = 0x192850

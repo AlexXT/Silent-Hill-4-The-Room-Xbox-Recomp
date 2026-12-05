@@ -1,0 +1,87 @@
+# Silent Hill 4: The Room (Xbox) Recomp
+
+A native PC port of the original Xbox version of **Silent Hill 4: The Room**, made by
+statically recompiling the game's Xbox executable (XBE) into native x86-64 code with
+[Xbox XBE Recomp](https://github.com/TGP482/XboxXBE-Recomp). The original game code runs
+natively - there is no emulator - with the Xbox hardware services provided by the SDK's
+runtime and Direct3D 8 translated to Direct3D 12.
+
+> [!NOTE]
+> This project does **not** include any game assets. You must own the game and provide its
+> files yourself. Silent Hill 4: The Room is (c) Konami. This is an unofficial fan project,
+> not affiliated with or endorsed by Konami.
+
+## Status
+
+The game boots, the apartment section plays at full speed, and cutscenes and gameplay
+transitions work. Known issues:
+
+- XMV movies play with a flicker (the software XMV decoder cannot always keep up with the
+  display, and some frames come out black). Pressing **Start** skips a movie.
+- The frame rate is capped at 30 FPS, which is the rate the original game logic was written
+  for. Running it at 60 FPS doubles the speed of animations.
+
+## Installation
+
+1. Put your game files in the `assets` folder beside the exe - an ISO, or the extracted
+   files with `default.xbe` beside the game's folders.
+2. Run `sh4.exe`.
+3. Settings live in `settings.toml` beside the exe, or press **F1** in game.
+
+## Controls
+
+Keyboard defaults (a controller works too):
+
+| Keyboard | Xbox |
+| --- | --- |
+| Arrow keys | Move |
+| J / L / I / K | Camera |
+| Enter / Space | A |
+| Esc / P | Start |
+| Tab | Back |
+| Q | X |
+| E | Y |
+
+## Features
+
+- Native x86-64 execution of the original game code, no emulator.
+- Direct3D 12 renderer with resolution scaling, MSAA/SMAA, anisotropic filtering and FXAA.
+- In-game settings window (**F1**): display, renderer, controls, sticks, wheels.
+- Xbox, PlayStation and Switch controllers through SDL, with hot plugging.
+- Works from a real Xbox ISO or extracted game files.
+
+## Building
+
+### 1. Clone the repository
+
+```
+git clone <this repository>
+```
+
+### 2. Add the game files
+
+Place your extracted game data in `assets/`. `assets/default.xbe` must be present, with the
+game's folders beside it.
+
+### 3. Install the toolchain
+
+Visual Studio 2022 with **Desktop development with C++**, the **C++ Clang tools for
+Windows** and **C++ CMake tools for Windows** (`build.bat` offers to install the last two).
+
+### 4. Build
+
+Run `build.bat`. The first build scans and recompiles the XBE and can take 30-90 minutes.
+The exe is written to `out\build\release\sh4.exe`.
+
+## Credits
+
+- [Konami](https://www.konami.com/) and Team Silent for creating Silent Hill 4: The Room.
+- [Xbox XBE Recomp](https://github.com/TGP482/XboxXBE-Recomp) - the recompiler, runtime
+  and SDK this project is built on - and everyone who contributed to the SDK and its
+  forks, whose Xbox kernel, Direct3D 8 and hardware emulation make these ports possible.
+- [XenonRecomp](https://github.com/hedge-dev/XenonRecomp) for the overridable function
+  layout and instruction hooks.
+- [Zydis](https://github.com/zyantific/zydis) for decoding x86 instructions.
+- [toml++](https://github.com/marzer/tomlplusplus) for the configuration files.
+- [Dear ImGui](https://github.com/ocornut/imgui) for the settings overlay.
+- [SDL](https://github.com/libsdl-org/SDL) for the window, input and controllers.

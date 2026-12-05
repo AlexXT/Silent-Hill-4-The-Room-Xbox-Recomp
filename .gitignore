@@ -1,0 +1,38 @@
+# Game data - never committed (no game assets in this repository)
+assets/
+hdd/
+*.iso
+*.xbe
+!sdk/**/*.xbe
+
+# Build output
+out/
+generated/
+*.exe
+*.pdb
+*.obj
+*.lib
+*.dll
+*.exp
+*.ilk
+!sdk/extract-xiso.exe
+
+# Runtime output
+logs/
+screenshots/
+CrashDumps/
+shadercache.bin
+pipelinecache.bin
+settings.toml
+framelog*.txt
+capture
+*.raw
+*.dmp
+
+# IDE and OS noise
+.vs/
+.vscode/
+.idea/
+*.user
+Thumbs.db
+desktop.ini
