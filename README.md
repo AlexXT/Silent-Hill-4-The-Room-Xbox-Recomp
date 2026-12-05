@@ -11,6 +11,13 @@ runtime and Direct3D 8 translated to Direct3D 12.
 > files yourself. Silent Hill 4: The Room is (c) Konami. This is an unofficial fan project,
 > not affiliated with or endorsed by Konami.
 
+## Screenshots
+
+| | |
+| --- | --- |
+| ![Kitchen in Room 302](docs/screenshots/kitchen.png) | ![The chained front door](docs/screenshots/chained-door.png) |
+| ![Henry in a hallway](docs/screenshots/hallway.png) | |
+
 ## Status
 
 The game boots, the apartment section plays at full speed, and cutscenes and gameplay
