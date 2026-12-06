@@ -30,7 +30,8 @@ transitions work. Known issues:
 - The frame rate is capped at 30 FPS, which is the rate the original game logic was written
   for. Running it at 60 FPS doubles the speed of animations.
 - MSAA (2x/4x/8x) draws a dark quad over the sky in some window views. Keep **MSAA off**
-  until this is fixed; `render_percent` and sharpening compensate for the lack of MSAA.
+  until this is fixed. For antialiasing, use `render_percent` (150-200) and the sharpening
+  slider instead; on a 30 FPS game, supersampling is cheap and does not break the sky.
 
 ## Installation
 
@@ -72,8 +73,9 @@ model, `--tta` averages flipped passes, `--fresh` restarts an interrupted build;
 `--help`. `scripts/dump_sh4_textures.py` can also be used on its own.
 
 Recommended settings (already in the shipped `settings.toml`, or use the **F1** menu):
-`render_percent = 150`, `sharpen = 25`, `msaa = 'off'`, `fps_cap = 30`. MSAA is off by
-default: in this game it draws a dark quad over the sky in some window views.
+`render_percent = 150`, `sharpen = 25`, `msaa = 'off'`, `fps_cap = 30`. Raise
+`render_percent` to 200 and/or enable SMAA for even cleaner edges; MSAA stays off
+because of the sky artifact above.
 
 ## Controls
 
