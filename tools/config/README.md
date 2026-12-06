@@ -5,13 +5,14 @@ A small WinForms app that edits `settings.toml` beside `sh4.exe`, like Halo 2 Re
 runs it directly.
 
 ## Use
-1. Close the game.
+1. Close the game. The app refuses to run while `sh4.exe` is open: the game loads
+   `settings.toml` only at launch and its F1 menu would save stale values over yours.
 2. Put `config.exe` beside `sh4.exe`.
 3. Run it, change the PC options, press **Save**.
 4. Start `sh4.exe` - settings are read at launch.
 
-It can also be opened while the game is running, but changes only take effect at the
-next launch. The in-game **F1** menu remains for live changes.
+It can only be opened while the game is closed (see above). The in-game **F1** menu
+remains for live changes and rewrites all host keys when you change one.
 
 ## What it edits
 Display mode, aspect, render scale, frame-rate cap, MSAA, FXAA, SMAA, sharpen, CRT

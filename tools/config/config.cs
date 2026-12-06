@@ -43,6 +43,12 @@ class Config : Form
 
     Config()
     {
+        if (ProcessRunning("sh4.exe"))
+        {
+            MessageBox.Show("Close sh4.exe first.\nThe game reads settings.toml only at launch and its in-game menu overwrites changes made while it runs.",
+                            "Silent Hill 4", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            Environment.Exit(0);
+        }
         path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, FileName);
         Text = "Silent Hill 4: The Room - PC Settings";
         StartPosition = FormStartPosition.CenterScreen;
@@ -94,6 +100,13 @@ class Config : Form
         Controls.Add(cancel);
     }
 
+    static bool ProcessRunning(string name)
+    {
+        var procs = System.Diagnostics.Process.GetProcessesByName(System.IO.Path.GetFileNameWithoutExtension(name));
+        foreach (var p in procs) { p.Dispose(); return true; }
+        return false;
+    }
+
     string Get(string key, string fallback) { string v; return values.TryGetValue(key, out v) ? v : fallback; }
     int GetInt(string key, int fallback) { int v; int.TryParse(Get(key, fallback.ToString()), out v); return v; }
     static string StripComment(string s)
@@ -110,6 +123,14 @@ class Config : Form
 
     void Save()
     {
+        // The game loads settings.toml once at launch. If it is running, its F1 menu would
+        // write its stale in-memory copy straight back over what we save here.
+        if (ProcessRunning("sh4.exe"))
+        {
+            MessageBox.Show("Close sh4.exe before saving settings.\nThe game reads settings.toml only at launch, and its in-game menu would overwrite these changes.",
+                            "Silent Hill 4", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
         // rewrite only known keys, in place; unknown keys, tables, arrays and comments survive untouched
         var outLines = new List<string>();
         var done = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
