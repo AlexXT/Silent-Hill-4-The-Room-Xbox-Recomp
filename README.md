@@ -7,11 +7,11 @@ natively - there is no emulator - with the Xbox hardware services provided by th
 runtime and Direct3D 8 translated to Direct3D 12.
 
 > [!NOTE]
-> This project does **not** include any original game assets. You must own the game and
-> provide its files yourself. The optional **texture pack** described below contains only
-> AI-upscaled derivatives of the game's own textures - it is not playable on its own.
-> Silent Hill 4: The Room is (c) Konami. This is an unofficial fan project, not
-> affiliated with or endorsed by Konami.
+> This project does **not** include any game assets. You must own the game and
+> provide its files yourself. It ships tools that let you build upscaled textures
+> from your own copy - no upscaled textures are distributed. Silent Hill 4:
+> The Room is (c) Konami. This is an unofficial fan project, not affiliated with
+> or endorsed by Konami.
 
 ## Screenshots
 
@@ -37,26 +37,28 @@ transitions work. Known issues:
 2. Run `sh4.exe`.
 3. Settings live in `settings.toml` beside the exe, or press **F1** in game.
 
-## Texture pack (v0.2.0)
+## Optional: build an upscaled texture pack
 
-v0.2.0 adds an optional AI-upscaled texture pack: every texture in the game's `.bin`
-archives (3,910 pictures, 2,985 unique) upscaled 2x with Real-ESRGAN. Replacements are
-matched at runtime by a hash of the decoded pixels, so they apply wherever a picture is
-used - no save-game or level-specific setup needed. The 43 most prominent pictures also
-got a slower TTA + unsharp pass.
+The project ships **tools, not textures**. You can build a 2x AI-upscaled pack from your
+own copy of the game; the loader reads it from `textures` beside `sh4.exe`, or from the
+folder in `XBE_TEXTURE_PACK`. Replacements are matched by a hash of the decoded pixels,
+so they apply wherever a picture is used.
 
-The pack ships as four zips attached to the
-[v0.2.0 release](https://github.com/AlexXT/Silent-Hill-4-The-Room-Xbox-Recomp/releases/tag/v0.2.0):
+1. `pip install pillow` and download the
+   [Real-ESRGAN ncnn-vulkan Windows build](https://github.com/xinntao/Real-ESRGAN/releases)
+   (the zip includes the models).
+2. Run, pointing at your game's `data` folder (the one with the `.bin` archives):
 
-1. Download all four `SH4-Textures-v0.2.0-partN.zip` files.
-2. Extract **each one** into the folder that holds `sh4.exe`. Every part contains a
-   `textures` folder, so Windows merges them into one - choose *Replace* if it asks.
-3. You should end up with about 2,985 `.bgra` files (~8.5 GB) in `textures`.
-4. Delete the zips afterwards to reclaim about 4 GB.
+   ```
+   python scripts/build_texture_pack.py <game data folder> textures --realesrgan <path to exe>
+   ```
 
-`TEXTURES.txt` in the main download has the full instructions and checksums. Set
-`XBE_TEXTURE_PACK` to have the game read the pack from another folder. The pack needs
-~8.5 GB of disk space and roughly 1 GB of extra video memory.
+3. Launch the game. `TEXTURES.txt` in the release has the same steps.
+
+That dumps all 3,910 textures, upscales them 2x and writes ~2,985 hash-keyed `.bgra`
+files (~8.5 GB). Expect 30-60 minutes of GPU time. `--mode best` uses the slower 4x
+model, `--tta` averages flipped passes, `--fresh` restarts an interrupted build; see
+`--help`. `scripts/dump_sh4_textures.py` can also be used on its own.
 
 Recommended settings (already in the shipped `settings.toml`, or use the **F1** menu):
 `render_percent = 150`, `sharpen = 25`, `msaa = 'msaa4'`, `fps_cap = 30`.
@@ -82,7 +84,7 @@ Keyboard defaults (a controller works too):
 - In-game settings window (**F1**): display, renderer, controls, sticks, wheels.
 - Xbox, PlayStation and Switch controllers through SDL, with hot plugging.
 - Works from a real Xbox ISO or extracted game files.
-- Optional AI-upscaled 2x texture pack, matched by content hash, with sharp 2D/HUD pictures.
+- Support for locally-built AI-upscaled textures (content-hash matched), plus sharp 2D/HUD pictures.
 
 ## Building
 
@@ -119,8 +121,8 @@ The exe is written to `out\build\release\sh4.exe`.
 - [toml++](https://github.com/marzer/tomlplusplus) for the configuration files.
 - [Dear ImGui](https://github.com/ocornut/imgui) for the settings overlay.
 - [SDL](https://github.com/libsdl-org/SDL) for the window, input and controllers.
-- [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) for the AI upscaling models used
-  to build the optional texture pack.
+- [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) for the optional AI upscaling
+  used by `scripts/build_texture_pack.py`.
 - The [Silent Hill Noesis plugins](https://github.com/Sparagas/Silent-Hill) by
   Laurynas Zubavičius and Rodolfo Nuñez, which documented the Xbox `.bin` texture format
   that `scripts/dump_sh4_textures.py` decodes.
