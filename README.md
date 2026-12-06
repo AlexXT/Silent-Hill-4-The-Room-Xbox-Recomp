@@ -35,7 +35,16 @@ transitions work. Known issues:
 1. Put your game files in the `assets` folder beside the exe - an ISO, or the extracted
    files with `default.xbe` beside the game's folders.
 2. Run `sh4.exe`.
-3. Settings live in `settings.toml` beside the exe, or press **F1** in game.
+3. Settings live in `settings.toml` beside the exe, or press **F1** in game. There is
+   also a standalone `config.exe` (see below).
+
+## Standalone PC settings (`config.exe`)
+
+`tools/config/config.exe` edits the same `settings.toml` as the in-game menu, in the style
+of Halo 2 Recomp's config tool: copy it beside `sh4.exe`, close the game, run it, change
+the PC options and press **Save**. It preserves wheel bindings, controller maps, comments
+and unknown keys. Built from `config.cs` with `build_config.bat` (.NET Framework 4, already
+on Windows); only the source is in the repo.
 
 ## Optional: build an upscaled texture pack
 
@@ -81,7 +90,7 @@ Keyboard defaults (a controller works too):
 
 - Native x86-64 execution of the original game code, no emulator.
 - Direct3D 12 renderer with resolution scaling, MSAA/SMAA, anisotropic filtering and FXAA.
-- In-game settings window (**F1**): display, renderer, controls, sticks, wheels.
+- In-game settings window (**F1**): display, renderer, controls, sticks, wheels, plus a standalone `config.exe`.
 - Xbox, PlayStation and Switch controllers through SDL, with hot plugging.
 - Works from a real Xbox ISO or extracted game files.
 - Support for locally-built AI-upscaled textures (content-hash matched), plus sharp 2D/HUD pictures.
