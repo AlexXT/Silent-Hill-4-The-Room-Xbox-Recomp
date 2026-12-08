@@ -36,7 +36,10 @@ transitions work. Known issues:
 ## Installation
 
 1. Put your game files in the `assets` folder beside the exe - an ISO, or the extracted
-   files with `default.xbe` beside the game's folders.
+   files with `default.xbe` beside the game's folders. The recompiled code was made from
+   the **English XBE with SHA-1 `151ec7a59a4a25d277c608c8bccf2c2c48aa1ea3`**; other
+   releases (including other English/NTSC revisions) are rejected at launch. Check yours
+   with `Get-FileHash .\assets\default.xbe -Algorithm SHA1` (PowerShell) before asking.
 2. Run `sh4.exe`.
 3. Settings live in `settings.toml` beside the exe, or press **F1** in game. There is
    also a standalone `config.exe` (see below).
