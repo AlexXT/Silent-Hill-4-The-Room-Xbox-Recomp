@@ -234,6 +234,7 @@ void Load() {
     s.world_textures = t["world_textures"].value_or(s.world_textures);
     s.low_latency = t["low_latency"].value_or(s.low_latency);
     s.sharpen = std::min<uint32_t>(t["sharpen"].value_or(s.sharpen), 100);
+    s.mip_bias = std::clamp(t["mip_bias"].value_or(s.mip_bias), -3.0, 1.0);
     s.crt = std::min<uint32_t>(t["crt"].value_or(s.crt), 100);
     std::string renderer = t["renderer"].value_or(std::string(kRenderers[s.renderer % kRendererCount]));
     for (uint32_t i = 0; i < kRendererCount; i++)
@@ -329,6 +330,7 @@ toml::table Table() {
                   {"world_textures", s.world_textures},
                   {"low_latency", s.low_latency},
                   {"sharpen", int64_t(s.sharpen)},
+                  {"mip_bias", s.mip_bias},
                   {"crt", int64_t(s.crt)},
                   {"renderer", kRenderers[s.renderer % kRendererCount]},
                   {"wheel_range", int64_t(s.wheel_range)},

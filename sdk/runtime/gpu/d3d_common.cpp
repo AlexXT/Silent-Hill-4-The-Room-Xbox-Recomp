@@ -514,7 +514,7 @@ D3D12_SAMPLER_DESC StageSampler(const State& s, int i, uint32_t mip_levels, uint
     sd.AddressU = Address(clamp && t[kTssAddressU] == kTaddressWrap ? kTaddressClamp : t[kTssAddressU]);
     sd.AddressV = Address(clamp && t[kTssAddressV] == kTaddressWrap ? kTaddressClamp : t[kTssAddressV]);
     sd.AddressW = Address(t[kTssAddressW]);
-    sd.MipLODBias = Bits(t[kTssMipLodBias]);
+    sd.MipLODBias = Bits(t[kTssMipLodBias]) + float(app::Get().mip_bias);
     sd.MinLOD = float(t[kTssMaxMipLevel]);
     sd.MaxLOD = mip ? D3D12_FLOAT32_MAX : sd.MinLOD;
     if (replaced && lin(min) && an == 1) {

@@ -76,9 +76,11 @@ model, `--tta` averages flipped passes, `--fresh` restarts an interrupted build;
 `--help`. `scripts/dump_sh4_textures.py` can also be used on its own.
 
 Recommended settings (already in the shipped `settings.toml`, or use the **F1** menu):
-`render_percent = 150`, `sharpen = 25`, `msaa = 'off'`, `fps_cap = 30`. Raise
-`render_percent` to 200 and/or enable SMAA for even cleaner edges; MSAA stays off
-because of the sky artifact above.
+`render_percent = 150`, `sharpen = 25`, `msaa = 'off'`, `fps_cap = 30`,
+`anisotropic_filtering = 16`, `mip_bias = -0.5`. Raise `render_percent` to 200 and/or
+enable SMAA for even cleaner edges; MSAA stays off because of the sky artifact above.
+`mip_bias` (F1: "Texture crispness") sharpens textures at distance; 0 keeps the game's
+own choice.
 
 ## Controls
 

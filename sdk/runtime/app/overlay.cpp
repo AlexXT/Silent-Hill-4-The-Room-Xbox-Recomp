@@ -464,6 +464,11 @@ void Graphics(Settings& s) {
         s.sharpen = uint32_t(sharp);
         Save();
     }
+    int bias = int(std::lround(s.mip_bias * 10));
+    if (RowSlider("Texture crispness", &bias, -20, 10, 1, "", "Mip bias: negative keeps textures sharp further away, positive softens them. 0 keeps the game's own choice.")) {
+        s.mip_bias = bias / 10.0;
+        Save();
+    }
     int crt = int(s.crt);
     if (RowSlider("CRT look", &crt, 0, 100, 5, "%", "Scanlines and a CRT's red, green and blue stripes over the finished frame, HUD included. Scanlines need the picture 720 pixels tall or more; they look best at 1440 and above.")) {
         s.crt = uint32_t(crt);
